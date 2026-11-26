@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dompet Keluarga — Anggaran Rumah Tangga November 2026</title>
+<meta name="description" content="Dompet Keluarga: kelola gaji, belanja, tagihan, dan tabungan rumah tangga dalam satu dasbor. Semua data tersimpan di perangkat Anda.">
+<link rel="stylesheet" href="styles.css">
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">Rp</span>
+    <div>
+      <a class="brand-name" href="#/">Dompet Keluarga</a>
+      <p class="brand-sub">Anggaran rumah tangga &middot; Keluarga Santoso &middot; November 2026</p>
+    </div>
+  </div>
+  <nav class="main-nav" aria-label="Navigasi utama">
+    <a href="#/" data-nav="dashboard">Dasbor</a>
+    <a href="#/transaksi" data-nav="transaksi">Transaksi</a>
+    <a href="#/anggaran" data-nav="anggaran">Anggaran</a>
+    <a href="#/laporan" data-nav="laporan">Laporan</a>
+  </nav>
+  <button class="btn btn-primary" id="addTransactionBtn" type="button">+ Tambah Transaksi</button>
+</header>
+
+<main>
+  <!-- ============ DASBOR ============ -->
+  <section id="view-dashboard" class="view">
+    <div class="page-head">
+      <div>
+        <h1>Selamat pagi, Keluarga Santoso</h1>
+        <p class="muted">Rabu, 26 November 2026 &middot; Sisa <strong id="daysLeft">4 hari</strong> lagi di bulan ini &middot; Semua angka dalam Rupiah.</p>
+      </div>
+      <div class="month-switch" role="group" aria-label="Pilih bulan">
+        <button type="button" data-month="2026-10">&larr; Okt</button>
+        <button type="button" class="active" data-month="2026-11">Nov 2026</button>
+        <button type="button" data-month="2026-12">Des &rarr;</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid" aria-label="Ringkasan keuangan bulan ini"></div>
+
+    <div class="tip-banner" id="tipBanner"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Anggaran per Kategori</h2>
+          <a class="link" href="#/anggaran">Atur anggaran &rarr;</a>
+        </div>
+        <p class="muted small">Pengeluaran November dibanding batas yang ditetapkan keluarga.</p>
+        <div id="budgetBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Ke Mana Uang Pergi?</h2>
+          <a class="link" href="#/laporan">Lihat laporan &rarr;</a>
+        </div>
+        <div class="donut-wrap">
+          <div id="donutChart" role="img" aria-label="Diagram lingkaran pengeluaran per kategori"></div>
+          <ul class="legend" id="donutLegend"></ul>
+        </div>
+        <p class="muted small" id="donutNote"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Transaksi Terbaru</h2>
+        <a class="link" href="#/transaksi">Semua transaksi &rarr;</a>
+      </div>
+      <div class="table-wrap">
+        <table class="tx-table">
+          <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="num">Jumlah</th><th></th></tr></thead>
+          <tbody id="recentTx"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card mini-card">
+        <h3>Target Tabungan</h3>
+        <p class="big" id="savingsTarget">Rp 2.000.000</p>
+        <div class="progress"><span id="savingsBar"></span></div>
+        <p class="muted small" id="savingsText"></p>
+      </div>
+      <div class="card mini-card">
+        <h3>Tagihan Berikutnya</h3>
+        <ul class="plain-list" id="upcomingBills"></ul>
+      </div>
+      <div class="card mini-card">
+        <h3>Tantangan Hemat Minggu Ini</h3>
+        <p class="challenge" id="weeklyChallenge">Masak di rumah 5 dari 7 hari — hemat sekitar Rp 350.000 dibanding jajan di luar.</p>
+        <label class="check-row"><input type="checkbox" id="challengeDone"> Sudah dilakukan minggu ini</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRANSAKSI ============ -->
+  <section id="view-transaksi" class="view" hidden>
+    <div class="page-head">
+      <div>
+        <h1>Transaksi</h1>
+        <p class="muted">Semua pemasukan dan pengeluaran keluarga. Klik ikon pensil untuk mengubah, ikon tempat sampah untuk menghapus.</p>
+      </div>
+      <button class="btn btn-primary" id="addTransactionBtn2" type="button">+ Tambah Transaksi</button>
+    </div>
+    <div class="card filter-bar">
+      <label>Cari <input type="search" id="searchInput" placeholder="cth: listrik, pasar, sekolah&hellip;" aria-label="Cari transaksi"></label>
+      <label>Kategori
+        <select id="filterCategory"><option value="">Semua kategori</option></select>
+      </label>
+      <label>Jenis
+        <select id="filterType">
+          <option value="">Semua</option>
+          <option value="expense">Pengeluaran</option>
+          <option value="income">Pemasukan</option>
+        </select>
+      </label>
+      <button class="btn" id="resetFilters" type="button">Reset</button>
+      <span class="muted small" id="txCount"></span>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tx-table">
+          <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="num">Jumlah</th><th>Aksi</th></tr></thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="txEmpty" hidden>Tidak ada transaksi yang cocok dengan filter. Coba ubah kata kunci atau reset filter.</p>
+    </div>
+  </section>
+
+  <!-- ============ ANGGARAN ============ -->
+  <section id="view-anggaran" class="view" hidden>
+    <div class="page-head">
+      <div>
+        <h1>Anggaran Bulanan</h1>
+        <p class="muted">Total anggaran November: <strong id="totalBudgetLabel"></strong> dari pemasukan <strong id="totalIncomeLabel"></strong>. Klik &ldquo;Ubah&rdquo; untuk menyesuaikan batas tiap kategori.</p>
+      </div>
+    </div>
+    <div class="grid-2" id="budgetCards"></div>
+    <div class="card">
+      <h2>Cara keluarga ini menyusun anggaran</h2>
+      <ol class="steps">
+        <li><strong>50% kebutuhan:</strong> belanja, makan, listrik, air, transportasi, sekolah.</li>
+        <li><strong>30% keinginan:</strong> hiburan, jajan, langganan streaming, jalan-jalan.</li>
+        <li><strong>20% tabungan:</strong> dana darurat, pendidikan anak, dan liburan keluarga.</li>
+      </ol>
+      <p class="muted small">Aturan 50/30/20 di atas dipakai sebagai patokan, bukan hukum kaku — sesuaikan dengan kondisi bulan berjalan.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAPORAN ============ -->
+  <section id="view-laporan" class="view" hidden>
+    <div class="page-head">
+      <div>
+        <h1>Laporan November 2026</h1>
+        <p class="muted">Perbandingan pemasukan dan pengeluaran Juli–November 2026, plus tiga pengeluaran terbesar bulan ini.</p>
+      </div>
+    </div>
+    <div class="kpi-grid" id="reportKpis"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>Pemasukan vs Pengeluaran</h2><span class="muted small">Jul–Nov 2026</span></div>
+        <div id="monthlyChart" role="img" aria-label="Grafik batang pemasukan dan pengeluaran lima bulan terakhir"></div>
+        <p class="muted small">Bulan terbaik: <strong>November</strong> — selisih pemasukan dan pengeluaran terbesar, Rp 6.360.000.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Pengeluaran Terbesar</h2><span class="muted small">November</span></div>
+        <ol class="top-list" id="topExpenses"></ol>
+        <h3 class="subhead">Ringkasan Bulanan</h3>
+        <dl class="summary-list" id="monthlySummary"></dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Tren Kategori</h2><span class="muted small">Okt &rarr; Nov</span></div>
+      <div id="trendTable"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>Dompet Keluarga</strong> — dibuat untuk keluarga Indonesia yang ingin uangnya tercatat rapi. Data contoh tersimpan di peramban Anda sendiri dan tidak pernah dikirim ke mana pun.</p>
+  <p class="muted small">Angka contoh: gaji bulanan Rp 12.500.000 &middot; November 2026 &middot; <a href="#/">Kembali ke dasbor</a></p>
+</footer>
+
+<!-- Dialog tambah / ubah transaksi -->
+<dialog id="txDialog" class="dialog">
+  <form method="dialog" id="txForm">
+    <h2 id="dialogTitle">Tambah Transaksi</h2>
+    <label>Tanggal <input type="date" id="fDate" required value="2026-11-26"></label>
+    <label>Keterangan <input type="text" id="fDesc" required maxlength="80" placeholder="cth: Belanja mingguan di pasar"></label>
+    <label>Kategori <select id="fCategory" required></select></label>
+    <label>Jenis
+      <select id="fType" required>
+        <option value="expense">Pengeluaran</option>
+        <option value="income">Pemasukan</option>
+      </select>
+    </label>
+    <label>Jumlah (Rp) <input type="number" id="fAmount" required min="1000" step="500" placeholder="150000"></label>
+    <p class="form-error" id="formError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="cancelDialog">Batal</button>
+      <button class="btn btn-primary" type="submit" id="saveTx">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog ubah anggaran -->
+<dialog id="budgetDialog" class="dialog">
+  <form method="dialog" id="budgetForm">
+    <h2 id="budgetDialogTitle">Ubah Anggaran</h2>
+    <p class="muted small" id="budgetDialogSub"></p>
+    <label>Batas bulanan (Rp) <input type="number" id="fBudget" required min="0" step="10000"></label>
+    <p class="form-error" id="budgetError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="cancelBudget">Batal</button>
+      <button class="btn btn-primary" type="submit">Simpan Anggaran</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="kpiTemplate">
+  <div class="card kpi">
+    <p class="kpi-label"></p>
+    <p class="kpi-value"></p>
+    <p class="kpi-sub muted small"></p>
+  </div>
+</template>
+</body>
+</html>
